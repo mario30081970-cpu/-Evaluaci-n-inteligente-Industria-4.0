@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Evaluación Adaptativa · Industria 4.0 · Banco de 40 preguntas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2ff 0%, #fef7e0 100%);
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .exam-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(1px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            padding: 1.8rem;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 4px solid #f39c12;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(135deg, #1a5f7a, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .badge-pool {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            background: #ede7f6;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-badge {
+            background: #2c3e66;
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            border: none;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #1e6f9f;
+            color: white;
+        }
+        .btn-primary:hover { background: #0f5a84; transform: scale(1.02); }
+
+        .btn-warning {
+            background: #e67e22;
+            color: white;
+        }
+        .btn-warning:hover { background: #d35400; }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover { background: #1e8449; }
+
+        .btn-secondary {
+            background: #7f8c8d;
+            color: white;
+        }
+        .btn-secondary:hover { background: #5d6d6e; }
+
+        .btn-outline {
+            background: #f39c12;
+            color: #2c3e50;
+        }
+
+        .score-panel {
+            background: #fef5e7;
+            border-radius: 1.2rem;
+            padding: 0.7rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            font-weight: 700;
+            border-left: 6px solid #f39c12;
+        }
+
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+            border-left: 8px solid #3498db;
+            transition: all 0.1s;
+        }
+
+        .question-card.correct-highlight {
+            border-left-color: #2ecc71;
+            background: #f0fff4;
+        }
+        .question-card.incorrect-highlight {
+            border-left-color: #e74c3c;
+            background: #fff6f5;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #1e2a47;
+            margin-bottom: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 0.8rem 0 0.5rem 0;
+        }
+
+        .opt-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            cursor: pointer;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            background: #fefaf5;
+            border: 1.5px solid #e2dcd5;
+            transition: 0.1s;
+        }
+        .opt-item:hover {
+            background: #fff3e8;
+            border-color: #f39c12;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #e67e22;
+            border-radius: 50%;
+            margin-top: 0.15rem;
+            background: white;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            background-color: #e67e22;
+            box-shadow: inset 0 0 0 3px white;
+            border-color: #e67e22;
+        }
+
+        .opt-item label {
+            font-weight: 500;
+            font-size: 0.93rem;
+            line-height: 1.4;
+            color: #2c3e66;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .status-icon {
+            margin-left: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .results-area {
+            margin-top: 1.8rem;
+            background: #fff7e8;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            border: 2px solid #ffb347;
+            display: none;
+        }
+        .results-area h3 {
+            color: #b45f06;
+            margin-bottom: 0.5rem;
+        }
+        .result-summary {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            padding: 0.5rem;
+        }
+        .result-detail {
+            max-height: 260px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+        .result-item {
+            padding: 0.3rem;
+            border-bottom: 1px solid #ffdd99;
+            display: flex;
+            gap: 8px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.5rem;
+            color: #b38f5a;
+        }
+
+        @media (max-width: 700px) {
+            .exam-container { padding: 1rem; }
+            .q-text { font-size: 0.95rem; }
+            .btn { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="exam-container">
+    <div class="header">
+        <h1>⚙️ Evaluación inteligente · Industria 4.0</h1>
+        <div style="font-size:0.8rem; color:#e67e22;">Banco de 40 preguntas | Selección aleatoria + opciones desordenadas</div>
+    </div>
+
+    <div class="badge-pool">
+        <span>📚 Banco total: <strong>40 preguntas</strong></span>
+        <span>🎲 Examen: <strong id="examLengthDisplay">10 preguntas</strong> aleatorias</span>
+        <span>🔄 Opciones mezcladas en cada versión → evita memorización</span>
+    </div>
+
+    <div class="action-bar">
+        <button id="newRandomExamBtn" class="btn btn-primary">🎲 Nuevo examen aleatorio</button>
+        <button id="reshuffleOptionsBtn" class="btn btn-warning">🔀 Mezclar opciones (mismas preguntas)</button>
+        <button id="gradeExamBtn" class="btn btn-success">✅ Corregir y puntuar</button>
+    </div>
+
+    <div class="score-panel" id="liveStatsPanel">
+        <span>📋 Respuestas registradas: <span id="answeredCount">0</span> / <span id="totalQuestionsDisplay">10</span></span>
+        <span>⭐ Puntuación actual: <span id="currentScorePreview">0</span> pts</span>
+        <span>🎯 Cada acierto = 1 punto</span>
+    </div>
+
+    <div id="questionsRenderArea" class="questions-grid">
+        <!-- las preguntas dinámicas se cargarán aquí -->
+        <div style="text-align:center; padding:2rem;">Cargando evaluación...</div>
+    </div>
+
+    <div id="resultsPanel" class="results-area"></div>
+    <footer>📌 Selecciona una opción por pregunta. Cada examen nuevo extrae 10 preguntas distintas del banco y desordena sus alternativas. Usa "Mezclar opciones" para cambiar el orden sin modificar las preguntas.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1. BANCO DE 40 PREGUNTAS (unificación de los dos cuestionarios)
+    // --------------------------------------------------------------
+    // Fuente: Redes Industriales 4.0 (20 preg) + Industria 4.0 (20 preg)
+    const rawNetworkQuestions = [
+        { text: "Durante la puesta en marcha de un brazo robótico, se observa que los comandos de 'parada de emergencia' llegan con retrasos intermitentes. ¿Cuál es el diagnóstico más probable considerando la naturaleza del tráfico OT?",
+          options: ["El ancho de banda de la conexión a internet es insuficiente para el volumen de datos.", "El tráfico administrativo está saturando el medio físico común por falta de segmentación lógica.", "La topología en estrella está causando cuellos de botella en la resolución DNS.", "La latencia del backbone de fibra óptica es demasiado alta para el protocolo TCP/IP estándar."],
+          correctLetter: "b" },
+        { text: "Un ingeniero decide instalar cableado de cobre blindado (STP) junto a un motor de alto voltaje para ahorrar costos de transceptores ópticos. ¿Qué riesgo técnico ignora según la metodología de diseño físico?",
+          options: ["La pérdida de redundancia física al no usar una topología en anillo.", "La imposibilidad de alcanzar velocidades de 10 Gbps en conexiones de borde.", "La vulnerabilidad total ante la Interferencia Electromagnética (EMI) que puede causar caídas de señal.", "La degradación del aislamiento IP64 de los gabinetes sellados."],
+          correctLetter: "c" },
+        { text: "Se reporta que las estaciones de trabajo de administración pierden acceso al software de inventario en la nube cuando las máquinas CNC están operando a plena carga. ¿Qué error de diseño lógico sugiere este síntoma?",
+          options: ["Falta de un firewall perimetral que gestione el acceso externo.", "Inexistencia de un servidor centralizado que consolide los datos del SCADA.", "Los protocolos Modbus TCP y Ethernet/IP no están configurados en el backbone.", "El tráfico de maquinaria crítica no está aislado del tráfico administrativo general."],
+          correctLetter: "d" },
+        { text: "¿Por qué el uso de una topología en anillo o malla es preferible sobre una estrella en el piso de producción (OT)?",
+          options: ["Para facilitar el direccionamiento IP estándar y la resolución de nombres DNS.", "Para garantizar la redundancia física y mantener la operatividad si un segmento falla.", "Porque permite una mayor distancia de cableado Cat6 sin necesidad de repetidores.", "Debido a que el protocolo TCP/IP no soporta arquitecturas que no sean centralizadas."],
+          correctLetter: "b" },
+        { text: "Un técnico junior intenta diagnosticar una falla de comunicación entre un PLC y un sensor revisando primero las tablas de enrutamiento IP. ¿Qué principio del flujo de trabajo está violando?",
+          options: ["La priorización de la sostenibilidad energética sobre el rendimiento.", "El análisis de requerimientos IT antes que los operativos.", "El salto al diseño lógico sin haber mapeado y comprendido el entorno físico de la fábrica.", "La falta de implementación de autenticación de dos factores (2FA)."],
+          correctLetter: "c" },
+        { text: "¿Cuál es la diferencia fundamental en las consecuencias de un hackeo entre una red IT corporativa y una red OT industrial?",
+          options: ["En IT se pierde el acceso a internet, mientras que en OT se pierde la resolución DNS.", "En IT el daño es reputacional, mientras que en OT el daño es solo de hardware.", "En IT el impacto es la pérdida de datos; en OT, un hackeo puede comprometer la seguridad humana al alterar maquinaria física.", "No hay diferencia técnica, ya que ambos utilizan firewalls de perímetro."],
+          correctLetter: "c" },
+        { text: "Al planificar la ubicación de los puntos de acceso Wi-Fi en el taller mecánico, ¿cuál es el factor crítico de diagnóstico inicial?",
+          options: ["La proximidad a las impresoras de red y escáneres administrativos.", "El mapeo de motores pesados y soldadoras que actúan como zonas de interferencia.", "La disponibilidad de tomas de corriente sin protección contra sobretensiones.", "El ancho de banda total del acceso a internet de alta velocidad."],
+          correctLetter: "b" },
+        { text: "En una red Industria 4.0, ¿qué garantiza que un comando de parada crítica no quede encolado detrás de un paquete de datos menos importante?",
+          options: ["La implementación de una topología en estrella de alta velocidad.", "El uso de protocolos industriales diseñados para el determinismo.", "La actualización constante del firmware del router principal.", "El aumento de la capacidad de almacenamiento en el servidor centralizado."],
+          correctLetter: "b" },
+        { text: "Se requiere conectar el departamento administrativo con la nave de producción a través de una zona con alta actividad de soldadura por arco. ¿Qué medio físico es el único técnicamente viable?",
+          options: ["Cable Ethernet Cat6 con blindaje reforzado.", "Enlaces inalámbricos de 5GHz con antenas direccionales.", "Fibra óptica para garantizar inmunidad eléctrica.", "Cable coaxial de grado industrial con toma a tierra."],
+          correctLetter: "c" },
+        { text: "Al seleccionar hardware para el core de la red industrial, un proveedor ofrece un router con el doble de velocidad pero sin soporte técnico local. ¿Por qué debería rechazarse según los criterios de ingeniería?",
+          options: ["Porque el rendimiento es el único factor que determina la productividad.", "Debido a que la continuidad operativa 24/7 y el SLA del proveedor son tan vitales como la capacidad técnica.", "Porque los routers de alto rendimiento no son compatibles con topologías en anillo.", "Debido a que el hardware de alta velocidad aumenta la latencia en redes OT."],
+          correctLetter: "b" },
+        { text: "Un sistema SCADA experimenta micro-cortes de comunicación. El entorno es polvoriento y con partículas metálicas en suspensión. ¿Qué se debe revisar en el diseño físico?",
+          options: ["Si los equipos de red están en gabinetes sellados con protección adecuada.", "Si el direccionamiento IP es estático o dinámico (DHCP).", "Si las estaciones de trabajo de IT tienen suficiente ancho de banda.", "Si el firewall perimetral está bloqueando el tráfico Modbus."],
+          correctLetter: "a" },
+        { text: "¿Cuál es el objetivo principal de la Fase 1 (Análisis de Requerimientos) en el diseño de una red para un taller mecánico automatizado?",
+          options: ["Configurar las políticas de contraseñas de los usuarios de oficina.", "Seleccionar el modelo específico de PLC y sensores de temperatura.", "Comprender el negocio y diferenciar las necesidades de IT vs. OT.", "Instalar el cableado Cat6 en todas las estaciones de trabajo."],
+          correctLetter: "c" },
+        { text: "Un brazo robótico reduce su precisión debido a fluctuaciones en el tiempo de llegada de los datos de los sensores de vibración. ¿Qué métrica de red se debe optimizar prioritariamente?",
+          options: ["El rendimiento (throughput) de la descarga de archivos.", "La latencia absoluta para lograr una comunicación determinista.", "La resolución de nombres de dominio (DNS) en la VLAN 2.", "El número de dispositivos conectados simultáneamente al Wi-Fi."],
+          correctLetter: "b" },
+        { text: "¿Qué beneficio directo se obtiene al integrar fluidamente los flujos de trabajo entre la administración y el taller según los resultados de implementación?",
+          options: ["Una reducción del 100% en los intentos de hackeo externos.", "Un aumento del 30% en la productividad.", "La eliminación total de la necesidad de fibra óptica.", "Que todas las máquinas CNC utilicen topología en estrella."],
+          correctLetter: "b" },
+        { text: "Se decide implementar Autenticación de Dos Factores (2FA) en la red industrial. ¿A qué fase y área del diseño pertenece esta acción?",
+          options: ["Fase 2: Distribución Física en gabinetes.", "Fase 3: Segmentación lógica por VLANs.", "Fase 4: Arquitectura de Seguridad (Accesos).", "Fase 1: Análisis de latencia operativa."],
+          correctLetter: "c" },
+        { text: "Durante una auditoría, se encuentra que los PLC no han recibido actualizaciones de firmware en 2 años por miedo a detener la producción. ¿Qué riesgo se está asumiendo?",
+          options: ["Pérdida de determinismo en los protocolos Modbus TCP.", "Vulnerabilidades conocidas que comprometen la defensa de la red.", "Aumento automático de la interferencia electromagnética.", "Necesidad de cambiar el cableado de cobre por fibra óptica."],
+          correctLetter: "b" },
+        { text: "Un diseño propone usar solo una VLAN para toda la fábrica para simplificar la administración. ¿Por qué esto es un error crítico de diagnóstico?",
+          options: ["Porque impide que el servidor principal consolide los datos del SCADA.", "Porque el tráfico de maquinaria crítica interactuaría con el administrativo, arriesgando la estabilidad del control.", "Porque los switches de núcleo (Core) no pueden procesar una sola VLAN.", "Porque aumentaría el consumo eléctrico de los routers permanentemente encendidos."],
+          correctLetter: "b" },
+        { text: "¿Qué componente se ubica típicamente en el entorno de temperatura controlada de las oficinas administrativas?",
+          options: ["Sensores de vibración y PLCs.", "Máquinas CNC y robots soldadores.", "El rack principal con Core Switches, Routers y Firewalls.", "Gabinetes sellados para protección contra polvo."],
+          correctLetter: "c" },
+        { text: "La reducción del 50% en la latencia en una red industrial bien diseñada se atribuye principalmente a:",
+          options: ["El uso de topologías en estrella en toda la planta.", "La infraestructura de fibra óptica y la separación lógica por VLANs.", "La compra de hardware basado únicamente en el menor precio.", "La eliminación de firewalls perimetrales para agilizar el tráfico."],
+          correctLetter: "b" },
+        { text: "¿Qué característica técnica define mejor el uso de Ethernet Cat6 en este entorno industrial?",
+          options: ["Se usa para el backbone principal que conecta edificios.", "Se utiliza para conexiones de borde robustas hacia estaciones y PLCs locales.", "Es inmune a la interferencia de motores de alto voltaje.", "Su función principal es la protección contra descargas eléctricas atmosféricas."],
+          correctLetter: "b" }
+    ];
+
+    const rawIndustry40Questions = [
+        { text: "Durante la implementación de un Gemelo Digital en una celda de mecanizado, se observa que el modelo en la nube no logra predecir con precisión el desgaste de la herramienta. ¿Cuál es la causa técnica más probable según el modelo de 'Fusión de Esferas'?",
+          options: ["La velocidad de procesamiento del servidor Cloud es insuficiente para el volumen de datos.", "Hay una ruptura en la retroalimentación de datos en tiempo real entre la máquina física y la réplica virtual.", "El operario no ha introducido manualmente los parámetros de desgaste en el sistema.", "La máquina real está consumiendo más energía de la proyectada inicialmente.", "El diseño CAD de la pieza no es compatible con el entorno de simulación AR."],
+          correctLetter: "b" },
+        { text: "En una fábrica que opera bajo el principio de 'Decisiones Descentralizadas', un brazo robótico detiene su producción. ¿Qué acción define correctamente este paradigma?",
+          options: ["El robot espera a que el operador humano lea el plano y dé la orden de reinicio.", "El sistema ciberfísico analiza los datos locales y toma una decisión autónoma para optimizarse.", "Se envía una alerta al supervisor central para que este ajuste los parámetros de la red.", "El robot reinicia su ciclo de manera reactiva cada vez que detecta una parada de emergencia.", "Se consulta al proveedor de acero sobre la calidad del lote para decidir el siguiente paso."],
+          correctLetter: "b" },
+        { text: "Un técnico nota que las herramientas, las materias primas y la logística de la planta no logran coordinar los tiempos de entrega. ¿Qué principio de diseño está fallando?",
+          options: ["Transparencia de información.", "Asistencia técnica mediante robots avanzados.", "Interoperabilidad, ya que los activos no 'hablan' el mismo idioma.", "Fabricación aditiva por falta de personalización de piezas.", "Virtualización por falta de copias precisas del mundo físico."],
+          correctLetter: "c" },
+        { text: "Al comparar el fresado tradicional con la fabricación aditiva (3D) en términos de eficiencia de materiales, ¿cuál es la ventaja diagnóstica clave de la impresión 3D?",
+          options: ["Permite el uso de metales de menor calidad para reducir costos.", "Reduce la chatarra operativa al depositar material solo donde es estrictamente necesario.", "Elimina por completo la necesidad de mantenimiento preventivo en la maquinaria.", "Es un 80% más rápida en la producción de masa uniforme que el fresado.", "Evita el uso de sensores IoT al ser un proceso puramente digital."],
+          correctLetter: "b" },
+        { text: "El concepto de 'Mantenimiento Predictivo JIT' (Just-In-Time) se diferencia del mantenimiento reactivo 3.0 principalmente porque:",
+          options: ["Repara la máquina inmediatamente después de que ocurre una avería visible.", "Utiliza algoritmos de IA para predecir el fallo y pedir el repuesto antes de la inactividad.", "Depende de la inspección manual periódica del técnico especialista.", "Se basa en un calendario fijo de paradas de planta cada seis meses.", "Prioriza el cambio de piezas basándose únicamente en el historial de uso anual."],
+          correctLetter: "b" },
+        { text: "¿Qué función cumple el 'Contenido' dentro de la Matriz de Datos (6 'C') en un entorno de Big Data Industrial?",
+          options: ["La absorción masiva de datos en servidores seguros.", "La interconexión física de sensores mediante redes inalámbricas.", "La aplicación de algoritmos para definir y detectar lo 'invisible', como el micro-desgaste.", "La colaboración fluida entre diferentes marcas de maquinaria.", "La entrega final de un producto altamente personalizado al cliente."],
+          correctLetter: "c" },
+        { text: "Si una red de comunicación 'Máquina a Máquina' (M2M) sufre un fallo de conectividad (ej. caída de Wi-Fi), ¿cuál es el impacto inmediato según los 'Retos del Mundo Real'?",
+          options: ["La producción continúa normalmente gracias a la autonomía local de cada robot.", "Se pierde el diseño AR, pero el Gemelo Digital asume el control físico.", "Un fallo de red puede detener la producción entera si la estabilidad M2M es nula.", "Los costos de instalación inicial se reducen al no haber flujo de datos.", "El impacto social disminuye porque los humanos deben retomar tareas manuales."],
+          correctLetter: "c" },
+        { text: "En la analogía de 'La Fábrica como Organismo Vivo', ¿a qué componente humano equivalen los sensores IoT?",
+          options: ["Al cerebro y la memoria de largo plazo.", "Al sentido de la vista y la proyección de información.", "Al sistema nervioso táctil que siente el desgaste y la temperatura al instante.", "A los músculos y manos que ejecutan la orden física.", "Al sistema digestivo que procesa la materia prima en energía."],
+          correctLetter: "c" },
+        { text: "¿Cuál es el papel fundamental del 'Cloud Computing' dentro de la anatomía 4.0?",
+          options: ["Actuar como una herramienta de diseño aislada para el ingeniero.", "Ser el epicentro del intercambio de datos y permitir la gestión descentralizada vía SaaS.", "Reemplazar la necesidad de sensores físicos en la línea de producción.", "Almacenar únicamente los planos CAD antiguos para cumplimiento legal.", "Incrementar el desperdicio de material mediante simulaciones fallidas."],
+          correctLetter: "b" },
+        { text: "Un ingeniero está diseñando una pieza inteligente. Siguiendo el ciclo de vida 4.0, ¿qué ocurre inmediatamente después de que el 'Cerebro' (IA) aprueba los datos de material exactos?",
+          options: ["El cliente recibe la pieza con sus sensores IoT activados.", "El operario calibra manualmente la fresadora CNC.", "La máquina de Fabricación Aditiva imprime la pieza guiada por el Gemelo Digital.", "Se realiza un pedido masivo de stock para prever futuras demandas.", "Se desconecta la IA para evitar riesgos de hackeo durante la impresión."],
+          correctLetter: "c" },
+        { text: "La 'Transparencia de Información' se logra técnicamente cuando:",
+          options: ["Los datos brutos se envían a la nube para crear copias virtuales precisas del mundo físico.", "El supervisor puede ver físicamente la máquina desde su oficina.", "El manual de la máquina está disponible en formato PDF para todos los empleados.", "Se publican los costos de producción en la página web de la empresa.", "El técnico puede desarmar la máquina sin usar herramientas especiales."],
+          correctLetter: "a" },
+        { text: "¿Por qué la 'Integración de Sistemas' se describe como la eliminación de silos?",
+          options: ["Porque reduce el espacio físico necesario para almacenar grano o materia prima.", "Porque permite que toda la cadena de valor, desde el proveedor hasta el cliente, funcione como un organismo integrado.", "Porque separa claramente las responsabilidades del departamento de TI y el de Producción.", "Porque limita el acceso a los datos solo a los niveles directivos.", "Porque asegura que cada máquina trabaje de forma independiente y aislada."],
+          correctLetter: "b" },
+        { text: "Ante un riesgo de 'Hackeo (TI)', ¿cuál es la medida crítica de diagnóstico que sugiere el material?",
+          options: ["Desactivar todos los sensores IoT para volver a la producción manual.", "Implementar protocolos críticos de ciberseguridad para evitar bloqueos extorsivos.", "Reducir la velocidad de los brazos robóticos para minimizar el impacto.", "Contratar a más personal veterano para supervisar los algoritmos.", "Eliminar la conexión con el proveedor de acero para proteger el Cloud."],
+          correctLetter: "b" },
+        { text: "El paso de la 'Automatización Ciega' (3.0) a la 'Fábrica Inteligente' (4.0) se caracteriza por:",
+          options: ["El reemplazo del vapor por la energía eléctrica.", "El uso de robots que solo ejecutan tareas repetitivas sin consciencia.", "La fusión de la esfera física y digital donde las máquinas piensan, se comunican y deciden.", "La producción de masa uniforme con grandes stocks.", "La dependencia exclusiva de la fuerza física humana para el ensamblaje."],
+          correctLetter: "c" },
+        { text: "¿Cómo influye el uso de Realidad Aumentada (AR) en el 'Diseño Híbrido' de una pieza?",
+          options: ["Permite al cliente diseñar la pieza sin intervención de ingenieros.", "Facilita la prueba del mecanizado mediante simulaciones antes de la fabricación física.", "Sustituye por completo la necesidad de fabricar la pieza real.", "Se utiliza para esconder los fallos de diseño antes de la aprobación.", "Sirve exclusivamente para el marketing y la venta del producto terminado."],
+          correctLetter: "b" },
+        { text: "En la Matriz de las 6 'C', el nivel de 'Ciber' se define como:",
+          options: ["La conexión inalámbrica de todos los dispositivos.", "El uso de redes sociales para promocionar la fábrica.", "La memoria del sistema y la creación del modelo virtual (Gemelo Digital).", "La protección contra virus informáticos en las computadoras de oficina.", "La sustitución de operarios por avatares digitales."],
+          correctLetter: "c" },
+        { text: "¿Cuál es el principal beneficio de los 'Robots Autónomos' de nueva generación frente a los tradicionales?",
+          options: ["Son más caros pero trabajan el doble de tiempo.", "Requieren ser programados línea por línea para cada movimiento.", "Aprenden de sus interacciones con humanos y colaboran en red con otros equipos.", "No necesitan estar conectados a la red eléctrica.", "Sustituyen por completo la necesidad de sensores IoT en la planta."],
+          correctLetter: "c" },
+        { text: "La 'Asistencia Técnica' como principio de diseño 4.0 se enfoca en:",
+          options: ["Proporcionar soporte telefónico 24/7 a los clientes.", "Relevar a los humanos en tareas inseguras y apoyarlos en decisiones urgentes mediante interfaces visuales.", "Reparar las máquinas solo cuando estas se rompen.", "Entrenar a los operarios en tareas mecánicas repetitivas de baja cualificación.", "Documentar los fallos en papel para el archivo histórico."],
+          correctLetter: "b" },
+        { text: "Un beneficio tangible en el 'Dashboard de Resultados' de una fábrica inteligente es la 'Flexibilidad'. Esto se traduce técnicamente como:",
+          options: ["La capacidad de las máquinas para doblarse sin romperse.", "La posibilidad de cambiar el horario de los turnos de trabajo.", "La capacidad de producir lotes personalizados al costo y velocidad de la producción en masa.", "El aumento de los stocks de productos terminados para evitar desabastecimiento.", "La reducción del sueldo de los técnicos especialistas."],
+          correctLetter: "c" },
+        { text: "¿Qué elemento de la 'Fábrica del Futuro' reporta su propio desgaste para agendar mantenimiento JIT?",
+          options: ["El servidor Cloud central exclusivamente.", "El plano CAD diseñado por el ingeniero.", "La pieza terminada, gracias a sus sensores IoT embebidos.", "El proveedor de materias primas.", "El manual de usuario impreso."],
+          correctLetter: "c" }
+    ];
+
+    // Función para mapear texto correcto según la letra
+    function enrichWithCorrectText(question){
+        const optArray = question.options;
+        const letterIndex = { 'a':0, 'b':1, 'c':2, 'd':3, 'e':4 }[question.correctLetter];
+        const correctText = optArray[letterIndex];
+        return { ...question, correctAnswerText: correctText };
+    }
+
+    const networkEnriched = rawNetworkQuestions.map(q => enrichWithCorrectText(q));
+    const industryEnriched = rawIndustry40Questions.map(q => enrichWithCorrectText(q));
+    const MASTER_BANK = [...networkEnriched, ...industryEnriched]; // 40 preguntas
+
+    // ----- ESTADO GLOBAL -----
+    let currentExamQuestions = [];        // array de objetos: { base, shuffledOptions, correctAnswerText }
+    let userSelections = [];              // respuestas actuales (texto de opción seleccionada o null)
+    let graded = false;                   // bandera de corrección activa (para mostrar highlights)
+
+    // Elementos DOM
+    const renderArea = document.getElementById('questionsRenderArea');
+    const newExamBtn = document.getElementById('newRandomExamBtn');
+    const reshuffleBtn = document.getElementById('reshuffleOptionsBtn');
+    const gradeBtn = document.getElementById('gradeExamBtn');
+    const answeredSpan = document.getElementById('answeredCount');
+    const previewScoreSpan = document.getElementById('currentScorePreview');
+    const totalQSpan = document.getElementById('totalQuestionsDisplay');
+    const resultsPanelDiv = document.getElementById('resultsPanel');
+
+    // Helper: mezclar array (Fisher-Yates)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Tomar N preguntas aleatorias del banco
+    function selectRandomQuestions(n) {
+        const shuffledBank = shuffleArray([...MASTER_BANK]);
+        return shuffledBank.slice(0, n);
+    }
+
+    // Para una pregunta base, genera opciones mezcladas y conserva el texto correcto
+    function buildShuffledVersion(baseQuestion) {
+        const originalOpts = baseQuestion.options;
+        const shuffledOpts = shuffleArray([...originalOpts]);
+        return {
+            base: baseQuestion,
+            shuffledOptions: shuffledOpts,
+            correctAnswerText: baseQuestion.correctAnswerText
+        };
+    }
+
+    // Genera un nuevo examen completo (nuevas preguntas aleatorias + mezcla)
+    function generateBrandNewExam() {
+        const randomQuestions = selectRandomQuestions(10);
+        currentExamQuestions = randomQuestions.map(q => buildShuffledVersion(q));
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStatsAndPreview();
+    }
+
+    // Mezcla las opciones de las preguntas actuales (mismo set de preguntas, nuevo orden)
+    function reshuffleCurrentOptions() {
+        if (!currentExamQuestions.length) return;
+        currentExamQuestions = currentExamQuestions.map(item => {
+            const freshShuffle = shuffleArray([...item.base.options]);
+            return {
+                base: item.base,
+                shuffledOptions: freshShuffle,
+                correctAnswerText: item.base.correctAnswerText
+            };
+        });
+        userSelections = new Array(10).fill(null);
+        graded = false;
+        resultsPanelDiv.style.display = 'none';
+        renderExam();
+        updateStatsAndPreview();
+    }
+
+    // actualiza contador respuestas y puntaje preview (si hay respuestas)
+    function updateStatsAndPreview() {
+        const answered = userSelections.filter(s => s !== null).length;
+        answeredSpan.textContent = answered;
+        let previewCorrect = 0;
+        for(let i=0; i<currentExamQuestions.length; i++){
+            if(userSelections[i] && userSelections[i] === currentExamQuestions[i].correctAnswerText){
+                previewCorrect++;
+            }
+        }
+        previewScoreSpan.textContent = previewCorrect;
+    }
+
+    // guardar respuesta cuando el usuario selecciona un radio
+    function handleAnswerChange(qIndex, selectedOptionText) {
+        userSelections[qIndex] = selectedOptionText;
+        graded = false;            // nueva respuesta invalida la corrección previa
+        resultsPanelDiv.style.display = 'none';
+        updateStatsAndPreview();
+        renderExam();              // re-render para quitar highlights antiguos y mostrar nuevo estado
+    }
+
+    // Corrección definitiva: muestra puntaje y resalta cada pregunta
+    function gradeAndShowResults() {
+        if(!currentExamQuestions.length) return;
+        let correctCount = 0;
+        const details = [];
+        for(let i=0; i<currentExamQuestions.length; i++){
+            const userOpt = userSelections[i];
+            const isCorrect = (userOpt && userOpt === currentExamQuestions[i].correctAnswerText);
+            if(isCorrect) correctCount++;
+            const statusIcon = isCorrect ? '✅' : '❌';
+            const userShow = userOpt ? (userOpt.length > 50 ? userOpt.substring(0,50)+'…' : userOpt) : '—';
+            const correctShow = currentExamQuestions[i].correctAnswerText.length > 50 ? currentExamQuestions[i].correctAnswerText.substring(0,50)+'…' : currentExamQuestions[i].correctAnswerText;
+            details.push(`${statusIcon} Pregunta ${i+1}: Tu respuesta: ${userShow} | Correcta: ${correctShow}`);
+        }
+        const percent = Math.round((correctCount/10)*100);
+        resultsPanelDiv.innerHTML = `
+            <h3>📋 Resultado oficial</h3>
+            <div class="result-summary">🎯 Aciertos: ${correctCount} de 10 (${percent}%) → Puntuación: ${correctCount} punto(s)</div>
+            <div class="result-detail">${details.map(d => `<div class="result-item">${d}</div>`).join('')}</div>
+            <button id="closeResultsBtn" style="margin-top:12px; background:#e67e22; color:white; border:none; padding:6px 16px; border-radius:40px; cursor:pointer;">✖ Cerrar resumen</button>
+        `;
+        resultsPanelDiv.style.display = 'block';
+        document.getElementById('closeResultsBtn')?.addEventListener('click', () => {
+            resultsPanelDiv.style.display = 'none';
+        });
+        graded = true;
+        renderExam(); // resaltar preguntas correctas/incorrectas visualmente
+    }
+
+    // Render completo de las 10 preguntas con opciones mezcladas y estado de corrección si aplica
+    function renderExam() {
+        if(!currentExamQuestions.length){
+            renderArea.innerHTML = '<div style="padding:2rem; text-align:center;">⚠️ No hay preguntas. Genera un nuevo examen.</div>';
+            return;
+        }
+        let html = '';
+        for(let i=0; i<currentExamQuestions.length; i++){
+            const qData = currentExamQuestions[i];
+            const selectedText = userSelections[i];
+            const isGradedCorrect = (graded && selectedText === qData.correctAnswerText);
+            const isGradedWrong = (graded && selectedText !== null && selectedText !== qData.correctAnswerText);
+            let additionalClass = '';
+            if(graded && isGradedCorrect) additionalClass = 'correct-highlight';
+            if(graded && isGradedWrong) additionalClass = 'incorrect-highlight';
+            
+            html += `<div class="question-card ${additionalClass}" data-qidx="${i}">
+                        <div class="q-text">${i+1}. ${qData.base.text}</div>
+                        <div class="options-list" id="options-group-${i}">`;
+            for(let optIdx=0; optIdx<qData.shuffledOptions.length; optIdx++){
+                const optText = qData.shuffledOptions[optIdx];
+                const radioId = `q_${i}_opt_${optIdx}`;
+                const isChecked = (selectedText === optText);
+                html += `<div class="opt-item" data-opt-text="${escapeHtml(optText)}">
+                            <input type="radio" name="question_${i}" id="${radioId}" value="${escapeHtml(optText)}" ${isChecked ? 'checked' : ''}>
+                            <label for="${radioId}"><strong>${String.fromCharCode(65+optIdx)}.</strong> ${escapeHtml(optText)}</label>
+                         </div>`;
+            }
+            if(graded && selectedText && selectedText !== qData.correctAnswerText){
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e74c3c;">⚠️ Incorrecto. Respuesta correcta: ${escapeHtml(qData.correctAnswerText)}</div>`;
+            } else if(graded && selectedText && selectedText === qData.correctAnswerText){
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#2ecc71;">✓ Correcto (+1 punto)</div>`;
+            } else if(graded && !selectedText){
+                html += `<div style="font-size:0.75rem; margin-top:8px; color:#e67e22;">❓ Sin respuesta (0 puntos)</div>`;
+            }
+            html += `</div></div>`;
+        }
+        renderArea.innerHTML = html;
+        // bind eventos
+        for(let i=0; i<currentExamQuestions.length; i++){
+            const radios = document.querySelectorAll(`input[name="question_${i}"]`);
+            radios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const selectedVal = e.target.value;
+                    handleAnswerChange(i, selectedVal);
+                });
+            });
+            const optionDivs = document.querySelectorAll(`.question-card[data-qidx="${i}"] .opt-item`);
+            optionDivs.forEach(div => {
+                div.addEventListener('click', (e) => {
+                    if(e.target.tagName !== 'INPUT'){
+                        const inp = div.querySelector('input');
+                        if(inp && !inp.checked){
+                            inp.checked = true;
+                            const newVal = inp.value;
+                            handleAnswerChange(i, newVal);
+                        }
+                    }
+                });
+            });
+        }
+        totalQSpan.textContent = currentExamQuestions.length;
+        updateStatsAndPreview();
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Eventos
+    newExamBtn.addEventListener('click', () => { generateBrandNewExam(); });
+    reshuffleBtn.addEventListener('click', () => { reshuffleCurrentOptions(); });
+    gradeBtn.addEventListener('click', () => { gradeAndShowResults(); });
+
+    // Inicializar examen aleatorio
+    generateBrandNewExam();
+</script>
+</body>
+</html>
